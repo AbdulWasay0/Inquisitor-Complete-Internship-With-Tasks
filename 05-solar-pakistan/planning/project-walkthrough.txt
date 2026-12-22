@@ -1,0 +1,386 @@
+1. Project Idea
+Our project is a Solar Pakistan RAG Chatbot.
+The main purpose is to help users understand solar systems in Pakistan. A user can ask questions about solar panels, inverters, batteries, system sizing, pricing, installation, warranty, maintenance, net metering, and solar recommendations.
+The chatbot is not only a simple hardcoded chatbot. It uses a RAG system, which means Retrieval-Augmented Generation. First, it searches our solar knowledge base, then it sends the relevant information to Gemini, and then Gemini creates a proper answer.
+So the chatbot answers from our own solar data instead of randomly answering from the internet.
+2. Frontend Explanation
+The frontend is the website that the user sees and interacts with.
+Technologies Used
+The frontend is built using:
+- React
+- TypeScript
+- TanStack Start
+- TanStack Router
+- Vite
+- Tailwind CSS
+- React Markdown
+- Lucide React icons
+Frontend Folder
+The main frontend folder is:
+solar-pakistan-ui-main
+Main Frontend Features
+The frontend contains:
+- Home page
+- Product information pages
+- Knowledge page
+- Solar calculator/recommendation UI
+- Contact/install pages
+- Floating chatbot assistant
+Chatbot UI
+The chatbot is shown as a floating Solar AI Assistant button. When the user opens it, they can ask questions.
+The chatbot supports:
+- Normal solar questions
+- Suggested questions
+- Multiline input
+- Markdown formatted answers
+- Frontend-to-backend API calls
+- Fallback answers if backend fails
+Frontend Chat Flow
+When the user sends a message:
+1. User types a question in the chatbot.
+2. Frontend sends the message to backend using:
+POST /chat
+3. The backend returns the answer.
+4. Frontend displays the answer in the chatbot.
+The frontend also sends recent conversation history so the backend can understand follow-up answers like:
+Islamabad
+after the bot asked for city.
+Frontend Deployment
+The frontend is deployed on:
+Vercel
+The frontend uses this environment variable:
+VITE_API_URL
+This connects the frontend to the Render backend.
+Example:
+VITE_API_URL=https://solar-pakistan-project-1.onrender.com
+3. Backend Explanation
+The backend is the brain of the project.
+Technologies Used
+The backend is built using:
+- Python
+- FastAPI
+- Uvicorn
+- Pydantic
+- ChromaDB / Chroma Cloud
+- Gemini API
+- Python-dotenv
+Backend Folder
+The backend folder is:
+backend
+Backend Responsibilities
+The backend handles:
+- Chat API
+- RAG retrieval
+- Gemini answer generation
+- Solar recommendation logic
+- Health check endpoint
+- Knowledge base ingestion
+- Chroma Cloud connection
+Main Backend Files
+main.py
+This is the main FastAPI app file.
+It creates the backend app and includes endpoints like:
+/health
+/chat
+/recommend
+/knowledge
+It also handles CORS so the Vercel frontend can call the Render backend.
+chat.py
+This file controls chatbot logic.
+It handles:
+- Empty messages
+- Greetings like hi, hello, salam
+- Non-solar question filtering
+- Follow-up context
+- Calling RAG retrieval
+- Returning the final chatbot response
+Example:
+If the user asks:
+What is a hybrid inverter?
+chat.py receives it and sends it to the RAG pipeline.
+rag.py
+This file performs retrieval.
+It takes the user question, converts it into embeddings, searches Chroma Cloud, and returns the most relevant knowledge chunks.
+Example:
+If user asks about hybrid inverters, rag.py searches the solar knowledge base and retrieves chunks from files like:
+solar_basics.md
+products.md
+faq.md
+llm.py
+This file connects with Gemini.
+It sends the retrieved knowledge and user question to Gemini.
+Important rule in the prompt:
+Gemini must answer only using the retrieved knowledge base. It should not use web search or outside knowledge.
+This keeps the chatbot grounded in our project data.
+ingest.py
+This file is used to upload knowledge base data into Chroma.
+It:
+1. Reads files from backend/data
+2. Splits content into chunks
+3. Generates embeddings
+4. Uploads chunks to Chroma Cloud
+5. Stores metadata like filename, section, and chunk ID
+recommend.py
+This file handles the solar recommendation engine.
+It calculates an initial solar system estimate using user inputs like:
+- Monthly units
+- City
+- Roof area
+- Backup hours
+- Battery requirement
+- Major loads
+- System preference
+Example formula:
+system size = monthly units / 130
+Then it recommends:
+- On-grid
+- Hybrid
+- Off-grid
+depending on backup and grid availability.
+schemas.py
+This file defines request and response models using Pydantic.
+It keeps the API structured.
+For example:
+- Chat request
+- Chat response
+- Recommendation request
+- Recommendation response
+- Load item structure
+4. Knowledge Base Explanation
+The knowledge base is stored in:
+backend/data
+It contains Markdown files such as:
+solar_basics.md
+products.md
+pricing.md
+installation.md
+faq.md
+sources.md
+These files contain project-specific solar information.
+The chatbot does not directly read these files every time. Instead, we ingest them into Chroma Cloud so they become searchable.
+5. RAG Explanation
+RAG means:
+Retrieval-Augmented Generation
+In simple words:
+1. User asks a question.
+2. System searches the knowledge base.
+3. Relevant content is retrieved.
+4. Gemini receives only that retrieved content.
+5. Gemini writes a clean final answer.
+This is better than a normal chatbot because the answer is based on our own project documents.
+Example
+User asks:
+Which battery is better for solar backup?
+The system retrieves battery-related chunks from:
+products.md
+faq.md
+pricing.md
+Then Gemini creates a proper answer using those chunks.
+6. Chroma Cloud Explanation
+Chroma Cloud is used as the vector database.
+It stores the knowledge base in searchable form.
+Each chunk contains:
+- Text content
+- Source filename
+- Section title
+- Chunk ID
+- Embedding vector
+When a user asks a question, Chroma finds the most similar chunks.
+7. Gemini Explanation
+Gemini is used for answer generation.
+It does not randomly answer. It receives:
+- User question
+- Retrieved knowledge chunks
+- Instructions to answer only from knowledge base
+Gemini then returns a clear and structured answer.
+Gemini is also used for embeddings in the current version.
+8. API Endpoints
+/health
+Used to check if backend is running.
+Example response:
+{
+  "ok": true
+}
+/chat
+Used by the chatbot.
+Request:
+{
+  "message": "What is a hybrid inverter?",
+  "history": []
+}
+Response:
+{
+  "answer": "A hybrid inverter manages solar, grid, and battery power...",
+  "topic": "solar",
+  "sources": ["solar_basics.md", "products.md"]
+}
+/recommend
+Used for solar system recommendation.
+Request includes:
+{
+  "monthly_units": 650,
+  "city": "Islamabad",
+  "roof_area_sqft": 600,
+  "backup_hours": 4,
+  "battery_required": true,
+  "major_loads": []
+}
+Response includes:
+{
+  "system_kw": 5,
+  "panels": 10,
+  "inverter_kw": 6,
+  "battery_kwh": 5,
+  "system_type": "Hybrid",
+  "reason": "Hybrid is recommended because backup is required.",
+  "note": "Initial estimate only."
+}
+9. Deployment Explanation
+Frontend Deployment
+Frontend is deployed on:
+Vercel
+Important Vercel settings:
+Root Directory: solar-pakistan-ui-main
+Build Command: npm run build
+Install Command: npm install
+Environment variable:
+VITE_API_URL=https://solar-pakistan-project-1.onrender.com
+Backend Deployment
+Backend is deployed on:
+Render
+Important Render settings:
+Root Directory: backend
+Build Command: pip install -r requirements.txt
+Start Command: uvicorn main:app --host 0.0.0.0 --port $PORT
+Environment variables include:
+GEMINI_API_KEY
+CHROMA_API_KEY
+CHROMA_TENANT
+CHROMA_DATABASE
+CHROMA_COLLECTION
+FRONTEND_URL
+10. Person 5 Explanation
+Person 5 handled testing, documentation, and deployment planning.
+Person 5 Goal
+The goal of Person 5 was to prove that the system works and prepare documentation for running, testing, and deploying the project.
+Person 5 Folder
+Person 5
+Person 5 Deliverables
+The folder includes:
+TEST_CASES.md
+TEST_REPORT.md
+SETUP.md
+DEPLOYMENT.md
+ARCHITECTURE.md
+README.md
+smoke_test.py
+TEST_CASES.md
+This file contains chatbot test questions.
+The test questions are divided into categories such as:
+- Products
+- Sizing
+- Pricing
+- Batteries
+- Maintenance
+- Installation
+- Warranty
+- Net metering
+- Unrelated questions
+- Incomplete questions
+Purpose:
+To check whether the chatbot can answer different types of user queries.
+TEST_REPORT.md
+This file records the testing results.
+It explains what was tested, such as:
+- Backend health check
+- Chat endpoint
+- Recommendation endpoint
+- Frontend build
+- Frontend/backend connection
+- RAG answer behavior
+Purpose:
+To show proof that the project works.
+SETUP.md
+This file explains how to run the project locally.
+It includes setup steps for:
+- Backend
+- Frontend
+- Environment variables
+- Installing dependencies
+- Running the API
+- Running the frontend
+Purpose:
+So another developer or evaluator can run the project easily.
+DEPLOYMENT.md
+This file explains how to deploy the project.
+It includes:
+- Vercel deployment for frontend
+- Render deployment for backend
+- Required environment variables
+- Build and start commands
+Purpose:
+To make deployment repeatable.
+ARCHITECTURE.md
+This file explains the system architecture.
+It describes how the frontend, backend, Chroma Cloud, Gemini, and knowledge base work together.
+Purpose:
+To explain the technical structure of the project.
+smoke_test.py
+This is a simple test script.
+It can be used to quickly test whether important backend endpoints are working.
+Purpose:
+To quickly verify backend health after deployment or changes.
+11. What Each Person Did
+Person 1
+Prepared the knowledge base.
+They collected and organized solar information into Markdown files.
+Person 2
+Created the vector search system.
+They uploaded the knowledge base into Chroma Cloud using embeddings.
+Person 3
+Built the RAG chatbot backend.
+They connected FastAPI, Chroma retrieval, and Gemini answer generation.
+Person 4
+Built the solar recommendation engine.
+They created logic for system size, panels, inverter, battery, and system type.
+Person 5
+Handled testing and documentation.
+They created test cases, reports, setup guide, deployment guide, and architecture documentation.
+12. Complete User Flow
+A complete user flow looks like this:
+1. User opens the website.
+2. User opens the chatbot.
+3. User asks:
+What is a hybrid inverter?
+4. Frontend sends this to backend.
+5. Backend searches Chroma Cloud.
+6. Chroma returns relevant knowledge.
+7. Backend sends that knowledge to Gemini.
+8. Gemini generates a clean answer.
+9. Backend returns the answer and sources.
+10. Frontend displays the answer.
+13. Example Explanation To Supervisor
+You can say:
+Our project is a Solar Pakistan RAG Chatbot. The frontend is built with React, TanStack Start, TypeScript, and Tailwind CSS. The backend is built with FastAPI. We created a solar knowledge base in Markdown files, converted that knowledge into embeddings, and stored it in Chroma Cloud. When a user asks a question, the backend retrieves relevant knowledge chunks from Chroma and sends them to Gemini. Gemini then generates a clean answer using only the retrieved knowledge. We also added a recommendation engine that estimates solar system size, panel count, inverter size, battery requirement, and system type based on user inputs. Person 5 prepared testing, setup, deployment, and architecture documentation.
+
+14. Limitations
+The project has some limitations:
+- Recommendations are only initial estimates.
+- Final solar design requires professional site survey.
+- Pricing can change with market conditions.
+- The chatbot depends on the quality of the knowledge base.
+- Advanced long-term memory is limited.
+- It does not replace a certified solar engineer.
+15. Future Improvements
+Future improvements can include:
+- Admin dashboard for uploading new knowledge files
+- Better conversation memory
+- PDF quotation generation
+- Customer lead collection
+- WhatsApp chatbot integration
+- Live product pricing
+- More advanced recommendation engine
+- User accounts
+- Human support handoff
+Short Final Summary
+This project is a full solar chatbot system with frontend, backend, knowledge base, Chroma Cloud retrieval, Gemini AI answering, and recommendation logic. The frontend handles user interaction, the backend handles intelligence and APIs, Chroma Cloud stores searchable knowledge, and Gemini generates final answers. Person 5 completed testing, documentation, setup guide, deployment guide, and architecture explanation.

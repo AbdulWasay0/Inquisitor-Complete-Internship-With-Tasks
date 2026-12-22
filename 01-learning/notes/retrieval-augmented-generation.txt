@@ -1,0 +1,24 @@
+RAG : Retrieval Augmented Generation
+data utha k reply krna
+
+LLM takes Input it gives output
+
+LLM next token generation
+
+LLM has context window
+it is max no of token that gives that you provide in a moment
+auto complete is an example.
+personalized mails etc.
+
+omnisend to integrate in a shopping website for personalized mails.
+
+Query Input --> user asks question
+Retrieval --> feeding only useful memory for retrieval
+Augmentation --> make info readable for LLM
+Generation --> LLM takes the query as one single prompt and generates output from it.
+
+uses
+makes LLM useful without retraining cuz training and costly
+gives domain specific knowledge with our prompt which is not always in the LLM (not in training data)
+accuracy if some changes are made it we can use rag and give the new info with prompt and get the new accurate results
+

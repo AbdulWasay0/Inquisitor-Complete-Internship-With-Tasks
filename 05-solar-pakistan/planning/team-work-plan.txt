@@ -1,0 +1,148 @@
+Person 1: Knowledge Base / Documents
+Goal: prepare clean solar knowledge for RAG.
+Work:
+- Collect content about solar panels, inverters, batteries, on-grid, off-grid, hybrid systems.
+- Add installation, maintenance, warranty, pricing, net metering, NEPRA, financing.
+- Convert content into simple files:
+  - backend/data/solar_basics.md
+  - backend/data/products.md
+  - backend/data/pricing.md
+  - backend/data/installation.md
+  - backend/data/faq.md
+- Each file should have headings and short sections.
+- Avoid random copy-paste. Make content clean and question-answer friendly.
+Deliverables:
+- backend/data/*.md
+- Sources list document
+- 20-30 FAQs
+Person 2: ChromaDB + Embeddings
+Goal: convert documents into searchable vector database.
+Work:
+- Install:
+chromadb
+sentence-transformers
+- Create backend/app/ingest.py.
+- Read all files from backend/data.
+- Split text into chunks of around 400-700 words.
+- Generate embeddings using sentence-transformers, e.g. all-MiniLM-L6-v2.
+- Store chunks in ChromaDB with metadata:
+  - filename
+  - section title
+  - chunk id
+- Persist DB in:
+backend/chroma_db
+Deliverables:
+- ingest.py
+- chroma_db/
+- command:
+python -m app.ingest
+Person 3: RAG Chat API
+Goal: replace current keyword chatbot with real retrieval.
+Work:
+- Update /chat.
+- Flow:
+  1. Receive user question.
+  2. Search ChromaDB for top 3-5 relevant chunks.
+  3. Build prompt using retrieved chunks.
+  4. Send prompt to LLM.
+  5. Return answer + citations.
+- If no relevant chunks are found, return:
+I do not have enough information in the knowledge base.
+- Add response format:
+{
+  "answer": "...",
+  "sources": ["pricing.md", "faq.md"]
+}
+LLM options:
+- Easy local option: Ollama with llama3.1 or mistral.
+- API option: OpenAI/Gemini if allowed.
+Deliverables:
+- Updated chat.py
+- rag.py
+- citation support
+Person 4: Recommendation Engine
+Goal: make solar system recommendation proper.
+Work:
+- Improve /recommend.
+- Inputs:
+  - monthly units
+  - city
+  - roof area
+  - backup hours
+  - battery required
+  - major loads
+  - system preference
+- Logic:
+  - system size = monthly units / 130
+  - panels = system size / panel wattage
+  - inverter = system size × 1.2
+  - battery = backup load × backup hours × safety factor
+  - suggest on-grid if no backup needed
+  - suggest hybrid if backup/load shedding needed
+  - suggest off-grid if grid unavailable
+- Return:
+{
+  "system_kw": 5,
+  "panels": 10,
+  "inverter_kw": 6,
+  "battery_kwh": 5,
+  "system_type": "Hybrid",
+  "reason": "...",
+  "note": "Initial estimate only..."
+}
+Deliverables:
+- Improved recommend.py
+- clear formulas
+- example test inputs
+Person 5: Testing, Docs, Deployment
+Goal: prove the system works and make it runnable.
+Work:
+- Prepare at least 30 chatbot test questions.
+- Categories:
+  - products
+  - sizing
+  - pricing
+  - batteries
+  - maintenance
+  - installation
+  - warranty
+  - net metering
+  - unrelated questions
+  - incomplete questions
+- Test:
+  - /health
+  - /chat
+  - /recommend
+  - frontend chat connection
+- Create:
+  - TEST_REPORT.md
+  - SETUP.md
+  - architecture diagram
+- Deployment plan:
+  - frontend: Vercel/Netlify
+  - backend: Render/Railway/Fly.io
+  - ChromaDB: local persisted folder or hosted DB later
+Deliverables:
+- test cases
+- test report
+- setup guide
+- deployment guide
+Best Order
+1. Person 1 prepares docs.
+2. Person 2 builds ChromaDB ingestion.
+3. Person 3 connects RAG chat.
+4. Person 4 improves recommendation.
+5. Person 5 tests everything and writes final docs.
+Current status:
+- FastAPI backend exists.
+- Frontend is connected.
+- Basic /chat works.
+- Basic /recommend works.
+Main remaining work:
+- ChromaDB
+- embeddings
+- RAG retrieval
+- LLM connection
+- citations
+- stronger recommendation logic
+- tests and final documentation.

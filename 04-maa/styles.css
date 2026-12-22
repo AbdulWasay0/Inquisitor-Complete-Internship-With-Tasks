@@ -1,0 +1,28 @@
+:root{
+  --bg:#fff7f3;
+  --maa:#ff6b6b;
+  --bubble:#fff;
+  --muted:#6b6b6b;
+  --accent:#ff9f9f;
+}
+*{box-sizing:border-box}
+body{font-family:Segoe UI, Roboto, Arial, sans-serif;background:var(--bg);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.app{width:100%;max-width:760px;background:linear-gradient(180deg,#fff 0%,#fffaf9 100%);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.08);overflow:hidden;display:flex;flex-direction:column}
+.header{padding:20px 24px;border-bottom:1px solid rgba(0,0,0,0.06);background:linear-gradient(90deg,var(--accent),#fff);}
+.brand{font-weight:700;font-size:20px}
+.subtitle{font-size:13px;color:var(--muted)}
+.chat-window{padding:18px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.message{display:flex;gap:12px;align-items:flex-end}
+.message .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--maa);color:#fff;font-weight:700}
+.message .bubble{max-width:78%;padding:12px 14px;border-radius:14px;background:var(--bubble);box-shadow:0 3px 10px rgba(0,0,0,0.05)}
+.message.user{justify-content:flex-end;flex-direction:row-reverse}
+.message.user .bubble{background:linear-gradient(180deg,#ffebe8,#ffecec);color:#222}
+.message.maa .bubble{background:#fff;}
+.message.greeting .bubble{font-weight:600}
+.quick-actions{padding:12px 18px;border-top:1px solid rgba(0,0,0,0.04);display:flex;gap:8px;flex-wrap:wrap}
+.quick{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:8px 12px;border-radius:999px;cursor:pointer}
+.composer{display:flex;border-top:1px solid rgba(0,0,0,0.04);padding:12px}
+.composer input{flex:1;padding:12px;border-radius:999px;border:1px solid rgba(0,0,0,0.06);margin-right:8px}
+.composer button{padding:10px 14px;border-radius:999px;background:var(--maa);color:#fff;border:none;cursor:pointer}
+.typing{font-size:13px;color:var(--muted);padding-left:52px}
+@media (max-width:520px){.app{margin:8px}}

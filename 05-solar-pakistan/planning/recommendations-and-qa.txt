@@ -1,0 +1,86 @@
+Person 4: Recommendation Engine
+Goal: make solar system recommendation proper.
+Work:
+- Improve /recommend.
+- Inputs:
+  - monthly units
+  - city
+  - roof area
+  - backup hours
+  - battery required
+  - major loads
+  - system preference
+- Logic:
+  - system size = monthly units / 130
+  - panels = system size / panel wattage
+  - inverter = system size × 1.2
+  - battery = backup load × backup hours × safety factor
+  - suggest on-grid if no backup needed
+  - suggest hybrid if backup/load shedding needed
+  - suggest off-grid if grid unavailable
+- Return:
+{
+  "system_kw": 5,
+  "panels": 10,
+  "inverter_kw": 6,
+  "battery_kwh": 5,
+  "system_type": "Hybrid",
+  "reason": "...",
+  "note": "Initial estimate only..."
+}
+Deliverables:
+- Improved recommend.py
+- clear formulas
+- example test inputs
+Person 5: Testing, Docs, Deployment
+Goal: prove the system works and make it runnable.
+Work:
+- Prepare at least 30 chatbot test questions.
+- Categories:
+  - products
+  - sizing
+  - pricing
+  - batteries
+  - maintenance
+  - installation
+  - warranty
+  - net metering
+  - unrelated questions
+  - incomplete questions
+- Test:
+  - /health
+  - /chat
+  - /recommend
+  - frontend chat connection
+- Create:
+  - TEST_REPORT.md
+  - SETUP.md
+  - architecture diagram
+- Deployment plan:
+  - frontend: Vercel/Netlify
+  - backend: Render/Railway/Fly.io
+  - ChromaDB: local persisted folder or hosted DB later
+Deliverables:
+- test cases
+- test report
+- setup guide
+- deployment guide
+Best Order
+1. Person 1 prepares docs.
+2. Person 2 builds ChromaDB ingestion.
+3. Person 3 connects RAG chat.
+4. Person 4 improves recommendation.
+5. Person 5 tests everything and writes final docs.
+Current status:
+- FastAPI backend exists.
+- Frontend is connected.
+- Basic /chat works.
+- Basic /recommend works.
+Main remaining work:
+- ChromaDB
+- embeddings
+- RAG retrieval
+- LLM connection
+- citations
+- stronger recommendation logic
+- tests and final documentation.

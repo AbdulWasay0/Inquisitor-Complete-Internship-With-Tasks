@@ -1,0 +1,36 @@
+# Private configuration
+.env
+.env.*
+!.env.example
+*api key*.txt
+*key.txt
+*.pem
+*.pfx
+
+# Local Python and retrieval data
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+chroma_db/
+*.sqlite3
+*.sqlite3-*
+memory_store.json
+
+# Web tooling
+node_modules/
+.output/
+.wrangler/
+.vercel/
+.tanstack/
+.vite/
+dist/
+build/
+*.log
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MAA — Your Compassionate AI Companion</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">❤️ MAA</div>
+      <div class="subtitle">Your Compassionate AI Companion</div>
+    </header>
+
+    <section class="chat-window" id="chatWindow" aria-live="polite">
+      <div class="message maa greeting">
+        <div class="avatar">M</div>
+        <div class="bubble">Assalam-o-Alaikum ❤️. Welcome to MAA. I'm here for you — to listen, guide, and support. How may I help you today?</div>
+      </div>
+    </section>
+
+    <section class="quick-actions">
+      <button class="quick" data-action="donate">Donate</button>
+      <button class="quick" data-action="sponsor">Sponsor a child</button>
+      <button class="quick" data-action="volunteer">Volunteer</button>
+      <button class="quick" data-action="learn">Learn about us</button>
+    </section>
+
+    <form id="chatForm" class="composer" autocomplete="off">
+      <input id="input" name="message" placeholder="Type your message..." />
+      <button type="submit">Send</button>
+    </form>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
